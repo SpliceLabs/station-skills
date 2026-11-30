@@ -3,7 +3,7 @@ name: station-agent
 description: "Enroll an agent that runs on its own (a chief-of-staff agent, a scheduled assistant) so it signs in to Splice Station with its own key and acts for the person who owns it: make its key pair, propose it with station_propose_agent, have another administrator confirm it, and sign it in through the client-credentials flow. Use when someone asks how to give their agent its own identity in Station, how an agent signs in, or how to rotate or remove an agent's key."
 metadata:
   version: "1"
-  uses-station-tools: "station_about station_whoami station_propose_agent station_confirm_agent station_list_agents station_rotate_agent_key station_unenroll_agent station_grant_access station_stop"
+  uses-station-tools: "station_about station_whoami station_propose_agent station_confirm_agent station_confirm station_list_agents station_rotate_agent_key station_unenroll_agent station_grant_access station_stop"
 ---
 
 # Enroll an agent in Station
@@ -47,7 +47,7 @@ Nothing is enrolled yet. The answer has a `digest`.
 
 ## 3. Another administrator confirms it
 
-A Station administrator other than the owner reads the proposal in `station_list_agents` and confirms it with `station_confirm_agent` and the digest. The owner can never confirm their own agent. Once confirmed, the agent is enrolled and in force at once, with no restart. The enrollment is recorded in the ledger as proposed by the owner and approved by that administrator, the same record the operator's offline enrollment makes.
+A Station administrator other than the owner reads the proposal in `station_list_agents` and confirms it with `station_confirm_agent`, or `station_confirm`, which confirms any proposal by its digest, and the digest. The owner can never confirm their own agent. Once confirmed, the agent is enrolled and in force at once, with no restart. The enrollment is recorded in the ledger as proposed by the owner and approved by that administrator, the same record the operator's offline enrollment makes.
 
 A docking reaches an agent only through that docking's own revision. If the proposal named `dockings`, an administrator docks them naming the agent.
 

@@ -3,7 +3,7 @@ name: station-service
 description: "Build a source, harness or factory (a station/service@1 service) that Splice Station can dock, check it against Station with station_check_service until it passes, and propose the docking with station_propose_docking for an administrator to confirm. Use when someone asks how to dock their service, harness, source, connector or factory in Station, or why Station refused one."
 metadata:
   version: "1"
-  uses-station-tools: "station_about station_whoami station_check_service station_propose_docking station_dock station_confirm_docking station_redock station_grant_access station_trace"
+  uses-station-tools: "station_about station_whoami station_check_service station_propose station_confirm station_propose_docking station_dock station_confirm_docking station_redock station_grant_access station_trace"
 ---
 
 # Build and dock a service in Station
@@ -25,8 +25,8 @@ This guide is for the assistant helping the person who builds the service. Follo
 1. **Ask Station who it is.** Call `station_about`. Note `addresses.browser` (Station's issuer is that address followed by `/workloads`) and the dockings it offers. A harness reads source dockings that are already live and were docked on their own (not a configured source-and-harness pair); `station_about` lists names only, so ask an administrator which are sources, or have them check `station_list_dockings`.
 2. **Build to the contract.** The JSON Schemas are in Station's repository under `../../contracts/`, generated from the code Station reads answers with. A schema's `description` lists what Station checks beyond it, after "Also checked by Station".
 3. **Check it.** Call `station_check_service` with the service's URL (and, for a harness, the source dockings it will read). Fix every check that fails and call it again, until `verdict` is `pass`. A check docks nothing and grants nothing.
-4. **Propose it.** Call `station_propose_docking`. Station builds the same plan an administrator's `station_dock` would and holds it for 7 days. Nothing is docked yet.
-5. **An administrator confirms it.** A Station administrator who is not the person who proposed it (nor, for an agent's proposal, the agent's owner) reads the plan in `station_list_dockings` and confirms it with `station_confirm_docking` and the plan's digest. Station asks the service to describe itself again and docks only what the plan showed.
+4. **Propose it.** Call `station_propose` with its name and URL (or `station_propose_docking`, which it routes to). Station sees that it describes itself as a docked service, builds the same plan an administrator's `station_dock` would and holds it for 7 days. Nothing is docked yet.
+5. **An administrator confirms it.** A Station administrator who is not the person who proposed it (nor, for an agent's proposal, the agent's owner) reads the plan in `station_list_dockings` or `station_pending` and confirms it with `station_confirm` (or `station_confirm_docking`) and the plan's digest. Station asks the service to describe itself again and docks only what the plan showed.
 6. **An administrator grants it.** A proposed docking is granted to nobody, its proposer included, until an administrator grants it to people or groups with `station_grant_access`. Then its tools appear for whoever it is granted to, and `station_whoami` lists them.
 
 If the person is an administrator, they can call `station_dock` and `station_confirm_docking` themselves instead of steps 4 and 5; `station_dock` can also name enrolled agents to grant it to. Only an administrator ever docks.
@@ -57,7 +57,7 @@ Every HTTP request, `station_describe` included, carries `Authorization: Bearer 
 - `iat`, `exp`, `jti` and `sub` are present, `iat` is not in the future, `exp` is in the future with no clock tolerance, and `exp` is at most 120 seconds after `iat`;
 - its `jti` has not been seen before within its lifetime.
 
-Refuse everything else with HTTP 401 (403 also counts): no API key, no other token. The reference check is `reference/connector-token.ts` in this repository (a copy of Station's own check) (`createConnectorTokenCheck`, using `jose`). Vendor a copy rather than writing your own: it also bounds the token and `jti` sizes and how many ids it remembers. Station's public key set is printed by its operator with `station-intake jwks`; ask them for it (see "What does not fit yet").
+Refuse everything else with HTTP 401 (403 also counts): no API key, no other token. The reference check is `reference/connector-token.ts` in this repository (a copy of Station's own check) (`createConnectorTokenCheck`, using `jose`). Vendor a copy rather than writing your own: it also bounds the token and `jti` sizes and how many ids it remembers. Station publishes its public key set at `station_about`'s `addresses.serviceKeys` (its browser address followed by `/workloads/jwks.json`), unauthenticated; read it from there, and read it again when a signature stops verifying, since Station serves only its current key. Its operator's `station-intake jwks` prints the same set.
 
 ## Describe
 
@@ -346,7 +346,6 @@ Say so before building, so nobody builds toward something Station refuses:
 - **A harness can't be checked by Station until Station can reach it.** A check calls the addresses docking calls (private ones only where the Station allows them). Run the kit locally first (`bun run kit:service`), and compare the harness's answers with the examples in the contract, `contracts/service-v1.md` in this pack, which show what a docked harness must answer.
 - **A harness must read at least one docked source,** and every entry it gives back must name items it was handed. "A link in, a campaign out" works as a link in the brief plus an item from a source (the client's CRM record, or a page from a knowledge base). A harness that reads no source can't dock.
 - **The guide and the schemas are in Station's repository.** `station_about` names this skill by its path; a Station that adopts it serves its pinned version and metadata through its shared skills, not its text. The builder needs read access to the repository for the skill and `../../contracts/`.
-- **Station's public key set comes from its operator.** Station does not serve it over MCP: the operator prints it with `station-intake jwks` and hands it to the builder, who needs it before any check can pass.
 - **Context documents are recorded by the operator,** with `station-intake context`, which names a proposer and a different approver and runs with Station stopped. They are not proposed from an MCP client yet, and a harness run needs one, so a newly docked harness waits on the operator before its first run.
 - **Outputs are drafts.** Nothing is sent or published, by design.
 - **Station can't see inside a service.** Web fetches, model calls and anything else it does are its own. Station governs only the call and what crosses the edge, and records it.

@@ -1,5 +1,13 @@
 # Changelog
 
+## station 3.0.0
+
+- `station-agent`: the tools it names changed (metadata.uses-station-tools).
+- `station-agent`: SKILL.md reworded.
+- `station-service`: the tools it names changed (metadata.uses-station-tools).
+- `station-service`: SKILL.md reworded.
+- Matches Station release `main-ce5ada031d63`.
+
 ## station 2.0.0
 
 - Contract schema `describe-v1.schema.json` removed.
