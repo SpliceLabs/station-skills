@@ -1,5 +1,10 @@
 # Changelog
 
+## station 3.0.1
+
+- `station-agent`: SKILL.md reworded.
+- Matches Station release `main-b9f8a9fcf371`.
+
 ## station 3.0.0
 
 - `station-agent`: the tools it names changed (metadata.uses-station-tools).

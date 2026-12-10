@@ -8,9 +8,9 @@ metadata:
 
 # Enroll an agent in Station
 
-An agent that runs by itself needs an identity of its own in Station. It acts for one person, its **owner**, and never beyond what both the agent's grant and its owner allow. Station holds only the agent's **public** keys. The private key stays with the agent and is never sent to Station, in any tool call.
+An agent that runs by itself needs an identity of its own in Station. It acts for one person, its **steward** (the person who answers for this agent), and never beyond what both the agent's grant and its steward allow. Station holds only the agent's **public** keys. The private key stays with the agent and is never sent to Station, in any tool call.
 
-This guide is for the assistant helping the owner. Follow it in order.
+This guide is for the assistant helping the steward. Follow it in order.
 
 ## 1. Make the agent's key pair, where the agent runs
 
@@ -25,12 +25,12 @@ Send Station the public key as a JWKS: `kty`, `crv`, `x` and `y`, with `kid` set
 
 At most four keys per agent, and no key shared with another agent.
 
-## 2. The owner proposes it
+## 2. The steward proposes it
 
-The owner calls `station_propose_agent` with the agent's `name` (lowercase letters, digits and hyphens), what it is for (`purpose`), `publicKeys` and a reason. Two fields are optional:
+The steward calls `station_propose_agent` with the agent's `name` (lowercase letters, digits and hyphens), what it is for (`purpose`), `publicKeys` and a reason. Two fields are optional:
 
-- `dockings` names the docked services it should act with. Each one must be a service the owner may use, or the proposal is refused.
-- `assists` are for an owner who administers: `approvals` lets the agent list what waits for the owner to decide (never decide it), and `proposals` lets it propose and ask for them.
+- `dockings` names the docked services it should act with. Each one must be a service the steward may use, or the proposal is refused.
+- `assists` are for a steward who administers: `approvals` lets the agent list what waits for the steward to decide (never decide it), and `proposals` lets it propose and ask for them.
 
 For example (the key's values here are placeholders of the right shape):
 
@@ -47,7 +47,7 @@ Nothing is enrolled yet. The answer has a `digest`.
 
 ## 3. Another administrator confirms it
 
-A Station administrator other than the owner reads the proposal in `station_list_agents` and confirms it with `station_confirm_agent`, or `station_confirm`, which confirms any proposal by its digest, and the digest. The owner can never confirm their own agent. Once confirmed, the agent is enrolled and in force at once, with no restart. The enrollment is recorded in the ledger as proposed by the owner and approved by that administrator, the same record the operator's offline enrollment makes.
+A Station administrator other than the steward reads the proposal in `station_list_agents` and confirms it with `station_confirm_agent`, or `station_confirm`, which confirms any proposal by its digest, and the digest. The steward can never confirm their own agent. Once confirmed, the agent is enrolled and in force at once, with no restart. The enrollment is recorded in the ledger as proposed by the steward and approved by that administrator, the same record the operator's offline enrollment makes.
 
 A docking reaches an agent only through that docking's own revision. If the proposal named `dockings`, an administrator docks them naming the agent.
 
@@ -65,8 +65,8 @@ Then the agent reads `station_whoami`: it names the person it acts for and what 
 
 ## Changing it later
 
-- **Rotate keys.** The owner, and only the owner, calls `station_rotate_agent_key` with the new public key set and a reason. The new keys work at once and the old ones are refused. A token already issued lasts at most 10 minutes. Rotation widens nothing, so no second person is asked; it is recorded under the owner.
-- **Unenroll.** The owner or any administrator calls `station_unenroll_agent`. Everything the agent was granted ends at once, its next call is refused, and its name is retired.
+- **Rotate keys.** The steward, and only the steward, calls `station_rotate_agent_key` with the new public key set and a reason. The new keys work at once and the old ones are refused. A token already issued lasts at most 10 minutes. Rotation widens nothing, so no second person is asked; it is recorded under the steward.
+- **Unenroll.** The steward or any administrator calls `station_unenroll_agent`. Everything the agent was granted ends at once, its next call is refused, and its name is retired.
 - **Stop it now.** An administrator can also `station_stop` it, which an undo by two administrators reverses.
 
 An agent the operator enrolled in Station's configuration is changed by the operator, offline, not with these tools.
